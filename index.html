@@ -57,7 +57,13 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,6vw,62px);line-
 .list button[aria-selected=true]{background:var(--ink);color:var(--paper)}
 .list button[aria-selected=true] small{color:inherit;opacity:.65}
 .list button:disabled{opacity:.28;cursor:default;background:none}
-.sw{margin:22px auto 0;display:flex;align-items:center;gap:14px;padding:12px 22px 12px 14px;border-radius:999px;
+.opts{margin:22px auto 0;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:920px;width:100%}
+.pw{width:min(100%,310px);padding:0 22px;height:56px;border-radius:999px;background:var(--card);border:1px solid var(--line);
+  color:var(--ink);font:500 16px var(--sans);outline:none;text-align:center}
+.pw::placeholder{color:var(--muted);font-weight:400}
+.pw:focus{border-color:var(--ink)}
+.pw:not(:placeholder-shown){border-color:var(--accent)}
+.sw{height:56px;display:flex;align-items:center;gap:14px;padding:12px 22px 12px 14px;border-radius:999px;
   background:var(--card);border:1px solid var(--line);font:500 16px var(--sans);cursor:pointer;user-select:none}
 .sw input{position:absolute;opacity:0;pointer-events:none}
 .sw i{width:52px;height:30px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}
@@ -163,7 +169,10 @@ footer{margin-top:auto;padding-top:36px;font-size:12px;color:var(--muted);text-a
       <div class="list" role="listbox"></div>
     </section>
   </div>
-  <label class="sw"><input type="checkbox" id="swBlur"><i></i><span data-i="blur"></span></label>
+  <div class="opts">
+    <label class="sw"><input type="checkbox" id="swBlur"><i></i><span data-i="blur"></span></label>
+    <input class="pw" id="pw" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false">
+  </div>
   <button class="go" id="go" disabled data-i="start"></button>
   <p class="note" data-i="note"></p>
   <p class="err" id="err" hidden></p>
@@ -226,7 +235,7 @@ en:{title:'Practise a language with a real person.',sub:'Choose your two languag
  connecting:'Connecting…',left:'Your partner left.',leftSub:'Looking for someone new…',
  offline:'The meeting point cannot be reached. Check your connection.',
  partner:'Your partner',speaks:'speaks {n} · practises {p}',next:'Next',mic:'Microphone',cam:'Camera',end:'Leave',
- blur:'Blur background',denied:'To talk, please allow the camera and the microphone.'},
+ blur:'Blur background',pw:'Agreed password (optional)',pwSub:'Waiting for the person who entered the same password.',denied:'To talk, please allow the camera and the microphone.'},
 hu:{title:'Gyakorolj nyelvet élő emberrel.',sub:'Válaszd ki a két nyelvedet. Összekötünk valakivel, aki épp a párod ebben.',
  speak:'Anyanyelvem',learn:'Gyakorolni szeretném',find:'Keresés…',start:'Kezdjük a beszélgetést',
  note:'Bekapcsol a kamera és a mikrofon. Nincs fiók, nincs név, semmit nem tárolunk.',
@@ -235,7 +244,7 @@ hu:{title:'Gyakorolj nyelvet élő emberrel.',sub:'Válaszd ki a két nyelvedet.
  connecting:'Kapcsolódás…',left:'A partnered kilépett.',leftSub:'Keresünk valaki mást…',
  offline:'A találkozópont nem érhető el. Ellenőrizd a kapcsolatot.',
  partner:'A partnered',speaks:'anyanyelve: {n} · gyakorolja: {p}',next:'Következő',mic:'Mikrofon',cam:'Kamera',end:'Kilépés',
- blur:'Háttér elmosása',denied:'A beszélgetéshez engedélyezd a kamerát és a mikrofont.'},
+ blur:'Háttér elmosása',pw:'Megbeszélt jelszó (nem kötelező)',pwSub:'Arra várunk, aki ugyanezt a jelszót írta be.',denied:'A beszélgetéshez engedélyezd a kamerát és a mikrofont.'},
 de:{title:'Übe eine Sprache mit einem echten Menschen.',sub:'Wähle deine zwei Sprachen. Wir verbinden dich mit jemandem, der genau dazu passt.',
  speak:'Ich spreche',learn:'Ich möchte üben',find:'Suchen…',start:'Gespräch beginnen',
  note:'Kamera und Mikrofon werden eingeschaltet. Kein Konto, kein Name, nichts wird gespeichert.',
@@ -244,7 +253,7 @@ de:{title:'Übe eine Sprache mit einem echten Menschen.',sub:'Wähle deine zwei 
  connecting:'Verbinden…',left:'Dein Partner ist gegangen.',leftSub:'Wir suchen jemand Neues…',
  offline:'Der Treffpunkt ist nicht erreichbar. Prüfe deine Verbindung.',
  partner:'Dein Partner',speaks:'spricht {n} · übt {p}',next:'Weiter',mic:'Mikrofon',cam:'Kamera',end:'Verlassen',
- blur:'Hintergrund weichzeichnen',denied:'Bitte erlaube Kamera und Mikrofon, um zu sprechen.'},
+ blur:'Hintergrund weichzeichnen',pw:'Vereinbartes Passwort (optional)',pwSub:'Wir warten auf die Person mit demselben Passwort.',denied:'Bitte erlaube Kamera und Mikrofon, um zu sprechen.'},
 es:{title:'Practica un idioma con una persona real.',sub:'Elige tus dos idiomas. Te unimos, cara a cara, con alguien que los complementa.',
  speak:'Hablo',learn:'Quiero practicar',find:'Buscar…',start:'Empezar a hablar',
  note:'Se encenderán la cámara y el micrófono. Sin cuenta, sin nombre, no se guarda nada.',
@@ -253,7 +262,7 @@ es:{title:'Practica un idioma con una persona real.',sub:'Elige tus dos idiomas.
  connecting:'Conectando…',left:'Tu compañero se ha ido.',leftSub:'Buscando a otra persona…',
  offline:'No se puede llegar al punto de encuentro. Revisa tu conexión.',
  partner:'Tu compañero',speaks:'habla {n} · practica {p}',next:'Siguiente',mic:'Micrófono',cam:'Cámara',end:'Salir',
- blur:'Difuminar el fondo',denied:'Para hablar, permite el uso de la cámara y el micrófono.'},
+ blur:'Difuminar el fondo',pw:'Contraseña acordada (opcional)',pwSub:'Esperando a quien haya escrito la misma contraseña.',denied:'Para hablar, permite el uso de la cámara y el micrófono.'},
 fr:{title:'Pratiquez une langue avec une vraie personne.',sub:'Choisissez vos deux langues. Nous vous mettons face à quelqu’un qui les complète.',
  speak:'Je parle',learn:'Je veux pratiquer',find:'Rechercher…',start:'Commencer à parler',
  note:'La caméra et le micro vont s’allumer. Pas de compte, pas de nom, rien n’est conservé.',
@@ -262,7 +271,7 @@ fr:{title:'Pratiquez une langue avec une vraie personne.',sub:'Choisissez vos de
  connecting:'Connexion…',left:'Votre partenaire est parti.',leftSub:'Recherche de quelqu’un d’autre…',
  offline:'Le point de rencontre est injoignable. Vérifiez votre connexion.',
  partner:'Votre partenaire',speaks:'parle {n} · pratique {p}',next:'Suivant',mic:'Micro',cam:'Caméra',end:'Quitter',
- blur:'Flouter l’arrière-plan',denied:'Pour parler, autorisez la caméra et le micro.'},
+ blur:'Flouter l’arrière-plan',pw:'Mot de passe convenu (facultatif)',pwSub:'En attente de la personne qui a saisi le même mot de passe.',denied:'Pour parler, autorisez la caméra et le micro.'},
 it:{title:'Esercita una lingua con una persona vera.',sub:'Scegli le tue due lingue. Ti mettiamo faccia a faccia con chi le completa.',
  speak:'Parlo',learn:'Voglio esercitare',find:'Cerca…',start:'Inizia a parlare',
  note:'Si accenderanno fotocamera e microfono. Nessun account, nessun nome, niente viene salvato.',
@@ -271,7 +280,7 @@ it:{title:'Esercita una lingua con una persona vera.',sub:'Scegli le tue due lin
  connecting:'Connessione…',left:'Il tuo partner è uscito.',leftSub:'Cerchiamo qualcun altro…',
  offline:'Il punto d’incontro non è raggiungibile. Controlla la connessione.',
  partner:'Il tuo partner',speaks:'parla {n} · esercita {p}',next:'Avanti',mic:'Microfono',cam:'Fotocamera',end:'Esci',
- blur:'Sfoca lo sfondo',denied:'Per parlare, consenti fotocamera e microfono.'},
+ blur:'Sfoca lo sfondo',pw:'Password concordata (facoltativa)',pwSub:'In attesa di chi ha inserito la stessa password.',denied:'Per parlare, consenti fotocamera e microfono.'},
 pt:{title:'Pratique uma língua com uma pessoa real.',sub:'Escolha as suas duas línguas. Juntamos você, cara a cara, com alguém que as completa.',
  speak:'Eu falo',learn:'Quero praticar',find:'Procurar…',start:'Começar a conversar',
  note:'A câmera e o microfone serão ligados. Sem conta, sem nome, nada é guardado.',
@@ -280,7 +289,7 @@ pt:{title:'Pratique uma língua com uma pessoa real.',sub:'Escolha as suas duas 
  connecting:'Conectando…',left:'O seu parceiro saiu.',leftSub:'Procurando outra pessoa…',
  offline:'O ponto de encontro não está acessível. Verifique a sua ligação.',
  partner:'O seu parceiro',speaks:'fala {n} · pratica {p}',next:'Próximo',mic:'Microfone',cam:'Câmera',end:'Sair',
- blur:'Desfocar o fundo',denied:'Para conversar, permita a câmera e o microfone.'},
+ blur:'Desfocar o fundo',pw:'Senha combinada (opcional)',pwSub:'À espera de quem escreveu a mesma senha.',denied:'Para conversar, permita a câmera e o microfone.'},
 ro:{title:'Exersează o limbă cu un om adevărat.',sub:'Alege cele două limbi ale tale. Te punem față în față cu cineva care le completează.',
  speak:'Vorbesc',learn:'Vreau să exersez',find:'Caută…',start:'Începe conversația',
  note:'Camera și microfonul vor porni. Fără cont, fără nume, nu se păstrează nimic.',
@@ -289,7 +298,7 @@ ro:{title:'Exersează o limbă cu un om adevărat.',sub:'Alege cele două limbi 
  connecting:'Se conectează…',left:'Partenerul tău a plecat.',leftSub:'Căutăm pe altcineva…',
  offline:'Punctul de întâlnire nu poate fi accesat. Verifică conexiunea.',
  partner:'Partenerul tău',speaks:'vorbește {n} · exersează {p}',next:'Următorul',mic:'Microfon',cam:'Cameră',end:'Ieșire',
- blur:'Estompează fundalul',denied:'Pentru a vorbi, permite accesul la cameră și microfon.'}
+ blur:'Estompează fundalul',pw:'Parolă stabilită (opțional)',pwSub:'Așteptăm persoana care a introdus aceeași parolă.',denied:'Pentru a vorbi, permite accesul la cameră și microfon.'}
 };
 let T=I18N.en;
 const fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]);
@@ -301,6 +310,7 @@ function setUI(code){
   document.querySelectorAll('.pick input').forEach(e=>{e.placeholder=T.find;e.setAttribute('aria-label',T.find)});
   $('#bMic').title=T.mic;$('#bMic').setAttribute('aria-label',T.mic);
   $('#bCam').title=T.cam;$('#bCam').setAttribute('aria-label',T.cam);
+  $('#pw').placeholder=T.pw;$('#pw').setAttribute('aria-label',T.pw);
   $('#dial').title=T.blur;$('#rBlur').setAttribute('aria-label',T.blur);
   $('#bEnd').title=T.end;$('#bEnd').setAttribute('aria-label',T.end);
   document.title='viva voce — '+T.title;
@@ -351,7 +361,11 @@ const rnd=n=>{const ch='abcdefghijklmnopqrstuvwxyz0123456789';
   return Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>ch[x%36]).join('')};
 const base=rnd(19);
 const hash=l=>('vivavoce1-'+l).padEnd(20,'.');
-const swarms=()=>[{lang:me.native,role:'N'},{lang:me.practice,role:'L'}];
+let room=null;                                   // megbeszélt jelszó ujjlenyomata: csak ők ketten találkoznak
+const swarms=()=>room?[{hash:room,role:'P'}]:[{hash:hash(me.native),role:'N'},{hash:hash(me.practice),role:'L'}];
+async function roomOf(pw){
+  const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vivavoce:'+pw));
+  return 'vv1p'+Array.from(new Uint8Array(d).slice(0,8),b=>b.toString(16).padStart(2,'0')).join('')}
 let level=0;try{level=Math.min(100,+localStorage.getItem('vivavoce-elmosas')||0)}catch{}
 let state='idle',local=null,raw=null,blur=null,seg=null,trackers=[],round=0,offlineT=0;
 const offers=new Map(),conns=new Set(),skipped=new Map();
@@ -365,7 +379,7 @@ function iceDone(pc){return new Promise(res=>{
 
 async function makeOffer(s){
   const pc=new RTCPeerConnection(RTC),dc=pc.createDataChannel('vv'),id=rnd(20);
-  const o={id,pc,dc,lang:s.lang};offers.set(id,o);o.timer=setTimeout(()=>dropOffer(id),50000);
+  const o={id,pc,dc};offers.set(id,o);o.timer=setTimeout(()=>dropOffer(id),50000);
   try{await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);
     o.sdp=pc.localDescription.sdp;return o}catch{dropOffer(id);return null}
 }
@@ -386,9 +400,9 @@ function announce(t){
   swarms().forEach(async s=>{
     const made=(await Promise.all(Array.from({length:PER},()=>makeOffer(s)))).filter(Boolean);
     if(state!=='searching'||t.dead||!t.ws||t.ws.readyState!==1){made.forEach(o=>dropOffer(o.id));return}
-    const msg={action:'announce',info_hash:hash(s.lang),peer_id:s.role+base,numwant:made.length,
+    const msg={action:'announce',info_hash:s.hash,peer_id:s.role+base,numwant:made.length,
       uploaded:0,downloaded:0,left:1,offers:made.map(o=>({offer_id:o.id,offer:{type:'offer',sdp:o.sdp}}))};
-    if(!t.started.has(s.lang)){msg.event='started';t.started.add(s.lang)}
+    if(!t.started.has(s.hash)){msg.event='started';t.started.add(s.hash)}
     t.ws.send(JSON.stringify(msg));
   });
 }
@@ -401,15 +415,16 @@ const isSkipped=rid=>{const e=skipped.get(rid);if(!e)return false;if(e<Date.now(
 
 async function answerOffer(t,m){
   const pid=String(m.peer_id),role=pid[0],rid=pid.slice(1);
-  const s=swarms().find(s=>hash(s.lang)===m.info_hash)||swarms().find(s=>s.role!==role);
-  if(!s||role===s.role||(role!=='N'&&role!=='L')||rid.length!==19||rid===base||isSkipped(rid))return;
+  const s=swarms().find(s=>s.hash===m.info_hash)||swarms().find(s=>s.role==='P'||s.role!==role);
+  const fits=s&&(s.role==='P'?role==='P':(role==='N'||role==='L')&&role!==s.role);   // szobában bárki, nyelvnél csak a másik szerep
+  if(!fits||rid.length!==19||rid===base||isSkipped(rid))return;
   for(const c of conns)if(c.rid===rid&&c.offerer===rid)return;       // ugyanaz az ajánlat másik úton
   const pc=new RTCPeerConnection(RTC),c=addConn(rid,pc,rid);
   pc.ondatachannel=e=>wire(c,e.channel);
   try{await pc.setRemoteDescription({type:'offer',sdp:m.offer.sdp});
     await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);
     if(!conns.has(c)||t.ws.readyState!==1)return closeConn(c);
-    t.ws.send(JSON.stringify({action:'announce',info_hash:m.info_hash||hash(s.lang),peer_id:s.role+base,
+    t.ws.send(JSON.stringify({action:'announce',info_hash:m.info_hash||s.hash,peer_id:s.role+base,
       to_peer_id:m.peer_id,offer_id:m.offer_id,answer:{type:'answer',sdp:pc.localDescription.sdp}}));
   }catch{closeConn(c)}
 }
@@ -484,7 +499,7 @@ function stopSearch(){
   clearInterval(round);clearTimeout(offlineT);
   for(const t of trackers){t.dead=true;t.ready=false;
     try{if(t.ws&&t.ws.readyState===1)for(const s of swarms())t.ws.send(JSON.stringify(
-      {action:'announce',info_hash:hash(s.lang),peer_id:s.role+base,event:'stopped',numwant:0,uploaded:0,downloaded:0,left:1}));
+      {action:'announce',info_hash:s.hash,peer_id:s.role+base,event:'stopped',numwant:0,uploaded:0,downloaded:0,left:1}));
       t.ws&&t.ws.close()}catch{}}
   trackers=[];
   for(const id of [...offers.keys()])dropOffer(id);
@@ -501,7 +516,7 @@ function startSearch(why){
 function partnerGone(){if(state==='matched')startSearch('left')}
 function next(){
   if(state!=='matched'||!partner)return;
-  const p=partner;partner=null;skipped.set(p.rid,Date.now()+90000);
+  const p=partner;partner=null;if(!room)skipped.set(p.rid,Date.now()+90000);
   send(p,{t:'bye'});setTimeout(()=>closeConn(p),150);startSearch();
 }
 function leave(){
@@ -528,7 +543,7 @@ function ui(why){
   if(state==='matched'){st.classList.remove('live');$('#stTitle').textContent=T.connecting;$('#stSub').textContent='';showWho()}
   else{st.classList.remove('live');
     $('#stTitle').textContent=why==='left'?T.left:T.searching;
-    $('#stSub').textContent=why==='offline'?T.offline:why==='left'?T.leftSub:fill(T.searchSub,{a:NAME[me.native],b:NAME[me.practice]})}
+    $('#stSub').textContent=why==='offline'?T.offline:room?T.pwSub:why==='left'?T.leftSub:fill(T.searchSub,{a:NAME[me.native],b:NAME[me.practice]})}
 }
 $('#remote').addEventListener('playing',()=>{if(state==='matched')$('#stage').classList.add('live')});
 /* Csak hang esetén (nincs kamera a túloldalon) a kép sosem „indul el”: jelezzük így is. */
@@ -563,6 +578,8 @@ $('#go').onclick=async()=>{
   $('#pair').innerHTML='';$('#pair').append(NAME[me.native],Object.assign(document.createElement('i'),{textContent:'→'}),NAME[me.practice]);
   $('#setup').hidden=true;$('#stage').hidden=false;
   $('#stage').classList.remove('matched','live');$('#bNext').disabled=true;
+  const pw=$('#pw').value.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+  room=pw?await roomOf(pw):null;
   if(hasCam&&level>0){      // előbb az elmosás, csak utána láthat bárki
     $('#stTitle').textContent=T.connecting;$('#stSub').textContent='';
     await syncBlur();if(!raw)return}
