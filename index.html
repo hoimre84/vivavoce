@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>viva voce — practise a language with a real person</title>
+<meta name="description" content="Pick your languages and talk face to face with a native speaker. No account, no names, direct peer-to-peer video.">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1a17'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='36' text-anchor='middle' fill='%23f4efe6'%3Ev%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f4efe6; --card:#fbf8f2; --ink:#1c1a17; --muted:#7b746a; --line:#ddd5c7;
+  --accent:#8a3324; --accent-ink:#fff8f0; --hover:#efe8db;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#171513; --card:#1f1c19; --ink:#efe9de; --muted:#9a9186; --line:#35302a;
+    --accent:#d98a6f; --accent-ink:#1c1a17; --hover:#28241f;}
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+
+/* ───────── első képernyő ───────── */
+#setup{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:28px 20px 24px}
+.mark{font-family:var(--serif);font-style:italic;font-size:22px;letter-spacing:.01em}
+.mark b{font-weight:400;color:var(--accent)}
+#setup>.mark{align-self:flex-start;max-width:920px;width:100%;margin:0 auto}
+.hero{max-width:920px;width:100%;margin:clamp(24px,7vh,72px) auto 0;text-align:center}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,6vw,62px);line-height:1.06;
+  letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+.hero p{font-size:clamp(15px,1.6vw,18px);color:var(--muted);margin:0 auto;max-width:520px;line-height:1.5}
+.rule{width:44px;height:1px;background:var(--accent);margin:26px auto 0}
+.picks{max-width:920px;width:100%;margin:clamp(22px,4vh,40px) auto 0;display:grid;
+  grid-template-columns:1fr 1fr;gap:20px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  display:flex;flex-direction:column;min-width:0}
+.pick header{padding:18px 20px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.pick h2{font:600 11.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}
+.pick .chosen{font-family:var(--serif);font-size:20px;color:var(--accent);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;min-height:26px}
+.pick input{margin:12px 20px 6px;padding:8px 0;border:0;border-bottom:1px solid var(--line);
+  background:none;color:var(--ink);font:15px var(--sans);outline:none}
+.pick input:focus{border-color:var(--ink)}
+.pick input::placeholder{color:var(--muted)}
+.list{height:min(34vh,290px);overflow-y:auto;padding:4px 8px 10px;scrollbar-width:thin}
+.list button{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:9px 12px;border-radius:10px;text-align:left}
+.list button span{font-family:var(--serif);font-size:18px}
+.list button small{font-size:12.5px;color:var(--muted)}
+.list button:hover{background:var(--hover)}
+.list button:focus-visible,.go:focus-visible,.ctl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.list button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.list button[aria-selected=true] small{color:inherit;opacity:.65}
+.list button:disabled{opacity:.28;cursor:default;background:none}
+.go{margin:28px auto 0;padding:17px 44px;border-radius:999px;background:var(--ink);color:var(--paper);
+  font:500 17px var(--sans);letter-spacing:.01em;transition:transform .15s,opacity .2s,background .2s}
+.go:hover:not(:disabled){background:var(--accent);color:var(--accent-ink)}
+.go:active:not(:disabled){transform:scale(.98)}
+.go:disabled{opacity:.3;cursor:default}
+.note{font-size:13px;color:var(--muted);margin:14px auto 0;text-align:center;max-width:460px;line-height:1.5}
+.err{color:var(--accent);font-size:14px;margin:14px auto 0;text-align:center;max-width:460px}
+footer{margin-top:auto;padding-top:36px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6;max-width:560px}
+@media (max-width:680px){.picks{grid-template-columns:1fr}.list{height:210px}}
+
+/* ───────── beszélgetés ───────── */
+#stage{position:fixed;inset:0;background:#0f0e0d;color:#f4efe6;overflow:hidden}
+#stage video{position:absolute;object-fit:cover;background:#0f0e0d}
+#remote{inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+#stage.live #remote{opacity:1}
+#local{right:0;bottom:0;width:100%;height:100%;transform:scaleX(-1);
+  filter:brightness(.42) saturate(.85);
+  transition:width .6s cubic-bezier(.2,.7,.2,1),height .6s cubic-bezier(.2,.7,.2,1),right .6s,bottom .6s,
+    border-radius .6s,filter .6s,box-shadow .6s}
+#stage.matched #local{right:22px;bottom:112px;width:clamp(120px,18vw,240px);height:clamp(90px,13.5vw,180px);
+  border-radius:14px;filter:none;box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.14)}
+#stage.nocam #local{visibility:hidden}
+.shade{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(#000a 0,#0000 22%,#0000 70%,#000b 100%)}
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;
+  padding:calc(18px + env(safe-area-inset-top)) 24px 0}
+.top .mark{color:#f4efe6}.top .mark b{color:#e9a48d}
+.pair{font:500 13px var(--sans);letter-spacing:.04em;padding:8px 14px;border-radius:999px;
+  background:rgba(20,18,16,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.14)}
+.pair i{font-style:normal;opacity:.55;margin:0 6px}
+.status{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 24px 60px;transition:opacity .4s}
+#stage.live .status{opacity:0;pointer-events:none}
+.status h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,4vw,40px);margin:26px 0 8px;text-wrap:balance}
+.status p{margin:0;color:#f4efe6b3;font-size:15.5px;max-width:420px;line-height:1.5}
+.pulse{position:relative;width:74px;height:74px}
+.pulse i{position:absolute;inset:0;border-radius:50%;border:1px solid #f4efe6;opacity:0;animation:ring 2.7s infinite ease-out}
+.pulse i:nth-child(2){animation-delay:.9s}.pulse i:nth-child(3){animation-delay:1.8s}
+.pulse::after{content:"";position:absolute;inset:31px;border-radius:50%;background:#e9a48d}
+@keyframes ring{0%{transform:scale(.25);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pulse i{animation:none;opacity:.4}#local,#remote{transition:none}}
+.who{position:absolute;left:24px;bottom:118px;font-family:var(--serif);font-size:19px;
+  text-shadow:0 1px 14px #000c;opacity:0;transition:opacity .5s;max-width:calc(100% - 300px)}
+.who small{display:block;font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-bottom:5px}
+#stage.live .who{opacity:1}
+.bar{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  display:flex;gap:10px;align-items:center;padding:9px;border-radius:999px;
+  background:rgba(20,18,16,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.14)}
+.ctl{height:50px;min-width:50px;border-radius:999px;display:grid;place-items:center;color:#f4efe6;
+  background:rgba(255,255,255,.1);transition:background .2s,opacity .2s}
+.ctl:hover{background:rgba(255,255,255,.2)}
+.ctl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ctl .off{display:none}
+.ctl[aria-pressed=true]{background:#f4efe6;color:#1c1a17}
+.ctl[aria-pressed=true] .on{display:none}.ctl[aria-pressed=true] .off{display:block}
+.ctl.wait{animation:wait 1s infinite alternate;pointer-events:none}
+@keyframes wait{to{opacity:.35}}
+.ctl.next{padding:0 22px 0 20px;display:flex;gap:9px;font:500 15px var(--sans);background:#f4efe6;color:#1c1a17}
+.ctl.next:hover{background:#fff}
+.ctl.next:disabled{opacity:.35;cursor:default}
+.ctl.end{background:#a83a2a}.ctl.end:hover{background:#c24632}
+@media (max-width:560px){
+  #stage.matched #local{right:14px;bottom:104px;width:104px;height:140px}
+  .who{left:16px;bottom:108px;max-width:calc(100% - 150px);font-size:16px}
+  .top{padding-left:16px;padding-right:16px}
+}
+</style>
+</head>
+<body>
+
+<main id="setup">
+  <div class="mark">viva <b>voce</b></div>
+  <div class="hero">
+    <h1 data-i="title"></h1>
+    <p data-i="sub"></p>
+    <div class="rule"></div>
+  </div>
+  <div class="picks">
+    <section class="pick" id="pickN">
+      <header><h2 data-i="speak"></h2><div class="chosen"></div></header>
+      <input type="search" autocomplete="off" spellcheck="false">
+      <div class="list" role="listbox"></div>
+    </section>
+    <section class="pick" id="pickP">
+      <header><h2 data-i="learn"></h2><div class="chosen"></div></header>
+      <input type="search" autocomplete="off" spellcheck="false">
+      <div class="list" role="listbox"></div>
+    </section>
+  </div>
+  <button class="go" id="go" disabled data-i="start"></button>
+  <p class="note" data-i="note"></p>
+  <p class="err" id="err" hidden></p>
+  <footer><span data-i="foot"></span><br><span data-i="kind"></span></footer>
+</main>
+
+<section id="stage" hidden>
+  <video id="remote" autoplay playsinline></video>
+  <video id="local" autoplay playsinline muted></video>
+  <div class="shade"></div>
+  <div class="top"><div class="mark">viva <b>voce</b></div><div class="pair" id="pair"></div></div>
+  <div class="status" aria-live="polite">
+    <div class="pulse"><i></i><i></i><i></i></div>
+    <h2 id="stTitle"></h2><p id="stSub"></p>
+  </div>
+  <div class="who" id="who"></div>
+  <nav class="bar">
+    <button class="ctl" id="bMic" aria-pressed="false">
+      <svg class="on" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M15 9.5V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.6 2.5M5 11a7 7 0 0 0 11 5.7M19 11a7 7 0 0 1-.6 2.8M12 18v3M4 4l16 16"/></svg>
+    </button>
+    <button class="ctl" id="bCam" aria-pressed="false">
+      <svg class="on" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M10 6.5h3a2.5 2.5 0 0 1 2.5 2.5v3M15.5 15.5a2.5 2.5 0 0 1-2.5 2H5.5A2.5 2.5 0 0 1 3 15V9a2.5 2.5 0 0 1 2-2.450M15.5 10.5 21 7.5v9M4 4l16 16"/></svg>
+    </button>
+    <button class="ctl" id="bBlur" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/><path stroke-dasharray=".1 3.4" d="M3 4h18M3 8h4M17 8h4M3 12h3M18 12h3M3 16h2M19 16h2"/></svg>
+    </button>
+    <button class="ctl next" id="bNext"><span data-i="next"></span>
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+    <button class="ctl end" id="bEnd">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </nav>
+</section>
+
+<script>
+'use strict';
+/* ═════════ nyelvek ═════════ */
+const LANGS=[['en','English','English'],['es','Español','Spanish'],['fr','Français','French'],['de','Deutsch','German'],
+['it','Italiano','Italian'],['pt','Português','Portuguese'],['hu','Magyar','Hungarian'],['ro','Română','Romanian'],
+['nl','Nederlands','Dutch'],['sv','Svenska','Swedish'],['no','Norsk','Norwegian'],['da','Dansk','Danish'],
+['fi','Suomi','Finnish'],['pl','Polski','Polish'],['cs','Čeština','Czech'],['sk','Slovenčina','Slovak'],
+['uk','Українська','Ukrainian'],['ru','Русский','Russian'],['bg','Български','Bulgarian'],['sr','Srpski','Serbian'],
+['hr','Hrvatski','Croatian'],['el','Ελληνικά','Greek'],['tr','Türkçe','Turkish'],['ar','العربية','Arabic'],
+['he','עברית','Hebrew'],['fa','فارسی','Persian'],['hi','हिन्दी','Hindi'],['bn','বাংলা','Bengali'],['ur','اردو','Urdu'],
+['zh','中文','Chinese'],['yue','粵語','Cantonese'],['ja','日本語','Japanese'],['ko','한국어','Korean'],
+['vi','Tiếng Việt','Vietnamese'],['th','ไทย','Thai'],['id','Bahasa Indonesia','Indonesian'],['ms','Bahasa Melayu','Malay'],
+['tl','Filipino','Filipino'],['sw','Kiswahili','Swahili'],['ca','Català','Catalan']];
+const NAME=Object.fromEntries(LANGS.map(l=>[l[0],l[1]]));
+
+/* ═════════ a felület szövegei ═════════ */
+const I18N={
+en:{title:'Practise a language with a real person.',sub:'Choose your two languages. We pair you, face to face, with someone who completes them.',
+ speak:'I speak',learn:'I want to practise',find:'Search…',start:'Start talking',
+ note:'Your camera and microphone will turn on. No account, no name, nothing stored.',
+ foot:'Direct peer-to-peer connection — picture and sound travel straight between the two of you.',kind:'Adults only. Be kind.',
+ searching:'Looking for a partner…',searchSub:'Someone who speaks {b}, or who is learning {a}.',
+ connecting:'Connecting…',left:'Your partner left.',leftSub:'Looking for someone new…',
+ offline:'The meeting point cannot be reached. Check your connection.',
+ partner:'Your partner',speaks:'speaks {n} · practises {p}',next:'Next',mic:'Microphone',cam:'Camera',end:'Leave',
+ blur:'Blur background',denied:'To talk, please allow the camera and the microphone.'},
+hu:{title:'Gyakorolj nyelvet élő emberrel.',sub:'Válaszd ki a két nyelvedet. Összekötünk valakivel, aki épp a párod ebben.',
+ speak:'Anyanyelvem',learn:'Gyakorolni szeretném',find:'Keresés…',start:'Kezdjük a beszélgetést',
+ note:'Bekapcsol a kamera és a mikrofon. Nincs fiók, nincs név, semmit nem tárolunk.',
+ foot:'Közvetlen kapcsolat két gép között — a kép és a hang egyenesen kettőtök között utazik.',kind:'Csak felnőtteknek. Légy kedves.',
+ searching:'Partnert keresünk…',searchSub:'Valakit, aki {b} anyanyelvű, vagy a(z) {a} nyelvet gyakorolja.',
+ connecting:'Kapcsolódás…',left:'A partnered kilépett.',leftSub:'Keresünk valaki mást…',
+ offline:'A találkozópont nem érhető el. Ellenőrizd a kapcsolatot.',
+ partner:'A partnered',speaks:'anyanyelve: {n} · gyakorolja: {p}',next:'Következő',mic:'Mikrofon',cam:'Kamera',end:'Kilépés',
+ blur:'Háttér elmosása',denied:'A beszélgetéshez engedélyezd a kamerát és a mikrofont.'},
+de:{title:'Übe eine Sprache mit einem echten Menschen.',sub:'Wähle deine zwei Sprachen. Wir verbinden dich mit jemandem, der genau dazu passt.',
+ speak:'Ich spreche',learn:'Ich möchte üben',find:'Suchen…',start:'Gespräch beginnen',
+ note:'Kamera und Mikrofon werden eingeschaltet. Kein Konto, kein Name, nichts wird gespeichert.',
+ foot:'Direkte Verbindung von Gerät zu Gerät — Bild und Ton gehen nur zwischen euch beiden hin und her.',kind:'Nur für Erwachsene. Sei freundlich.',
+ searching:'Wir suchen einen Partner…',searchSub:'Jemanden, der {b} spricht oder {a} lernt.',
+ connecting:'Verbinden…',left:'Dein Partner ist gegangen.',leftSub:'Wir suchen jemand Neues…',
+ offline:'Der Treffpunkt ist nicht erreichbar. Prüfe deine Verbindung.',
+ partner:'Dein Partner',speaks:'spricht {n} · übt {p}',next:'Weiter',mic:'Mikrofon',cam:'Kamera',end:'Verlassen',
+ blur:'Hintergrund weichzeichnen',denied:'Bitte erlaube Kamera und Mikrofon, um zu sprechen.'},
+es:{title:'Practica un idioma con una persona real.',sub:'Elige tus dos idiomas. Te unimos, cara a cara, con alguien que los complementa.',
+ speak:'Hablo',learn:'Quiero practicar',find:'Buscar…',start:'Empezar a hablar',
+ note:'Se encenderán la cámara y el micrófono. Sin cuenta, sin nombre, no se guarda nada.',
+ foot:'Conexión directa entre los dos — la imagen y el sonido viajan solo entre vosotros.',kind:'Solo adultos. Sé amable.',
+ searching:'Buscando compañero…',searchSub:'Alguien que hable {b} o que esté aprendiendo {a}.',
+ connecting:'Conectando…',left:'Tu compañero se ha ido.',leftSub:'Buscando a otra persona…',
+ offline:'No se puede llegar al punto de encuentro. Revisa tu conexión.',
+ partner:'Tu compañero',speaks:'habla {n} · practica {p}',next:'Siguiente',mic:'Micrófono',cam:'Cámara',end:'Salir',
+ blur:'Difuminar el fondo',denied:'Para hablar, permite el uso de la cámara y el micrófono.'},
+fr:{title:'Pratiquez une langue avec une vraie personne.',sub:'Choisissez vos deux langues. Nous vous mettons face à quelqu’un qui les complète.',
+ speak:'Je parle',learn:'Je veux pratiquer',find:'Rechercher…',start:'Commencer à parler',
+ note:'La caméra et le micro vont s’allumer. Pas de compte, pas de nom, rien n’est conservé.',
+ foot:'Connexion directe entre vous deux — l’image et le son ne passent que de l’un à l’autre.',kind:'Réservé aux adultes. Soyez bienveillant.',
+ searching:'Recherche d’un partenaire…',searchSub:'Quelqu’un qui parle {b}, ou qui apprend {a}.',
+ connecting:'Connexion…',left:'Votre partenaire est parti.',leftSub:'Recherche de quelqu’un d’autre…',
+ offline:'Le point de rencontre est injoignable. Vérifiez votre connexion.',
+ partner:'Votre partenaire',speaks:'parle {n} · pratique {p}',next:'Suivant',mic:'Micro',cam:'Caméra',end:'Quitter',
+ blur:'Flouter l’arrière-plan',denied:'Pour parler, autorisez la caméra et le micro.'},
+it:{title:'Esercita una lingua con una persona vera.',sub:'Scegli le tue due lingue. Ti mettiamo faccia a faccia con chi le completa.',
+ speak:'Parlo',learn:'Voglio esercitare',find:'Cerca…',start:'Inizia a parlare',
+ note:'Si accenderanno fotocamera e microfono. Nessun account, nessun nome, niente viene salvato.',
+ foot:'Connessione diretta tra voi due — immagine e suono viaggiano solo tra di voi.',kind:'Solo adulti. Sii gentile.',
+ searching:'Cerchiamo un partner…',searchSub:'Qualcuno che parla {b}, o che sta imparando {a}.',
+ connecting:'Connessione…',left:'Il tuo partner è uscito.',leftSub:'Cerchiamo qualcun altro…',
+ offline:'Il punto d’incontro non è raggiungibile. Controlla la connessione.',
+ partner:'Il tuo partner',speaks:'parla {n} · esercita {p}',next:'Avanti',mic:'Microfono',cam:'Fotocamera',end:'Esci',
+ blur:'Sfoca lo sfondo',denied:'Per parlare, consenti fotocamera e microfono.'},
+pt:{title:'Pratique uma língua com uma pessoa real.',sub:'Escolha as suas duas línguas. Juntamos você, cara a cara, com alguém que as completa.',
+ speak:'Eu falo',learn:'Quero praticar',find:'Procurar…',start:'Começar a conversar',
+ note:'A câmera e o microfone serão ligados. Sem conta, sem nome, nada é guardado.',
+ foot:'Ligação direta entre os dois — imagem e som viajam apenas entre vocês.',kind:'Só para adultos. Seja gentil.',
+ searching:'Procurando um parceiro…',searchSub:'Alguém que fale {b}, ou que esteja aprendendo {a}.',
+ connecting:'Conectando…',left:'O seu parceiro saiu.',leftSub:'Procurando outra pessoa…',
+ offline:'O ponto de encontro não está acessível. Verifique a sua ligação.',
+ partner:'O seu parceiro',speaks:'fala {n} · pratica {p}',next:'Próximo',mic:'Microfone',cam:'Câmera',end:'Sair',
+ blur:'Desfocar o fundo',denied:'Para conversar, permita a câmera e o microfone.'},
+ro:{title:'Exersează o limbă cu un om adevărat.',sub:'Alege cele două limbi ale tale. Te punem față în față cu cineva care le completează.',
+ speak:'Vorbesc',learn:'Vreau să exersez',find:'Caută…',start:'Începe conversația',
+ note:'Camera și microfonul vor porni. Fără cont, fără nume, nu se păstrează nimic.',
+ foot:'Conexiune directă între voi doi — imaginea și sunetul circulă doar între voi.',kind:'Doar pentru adulți. Fii amabil.',
+ searching:'Căutăm un partener…',searchSub:'Cineva care vorbește {b} sau care învață {a}.',
+ connecting:'Se conectează…',left:'Partenerul tău a plecat.',leftSub:'Căutăm pe altcineva…',
+ offline:'Punctul de întâlnire nu poate fi accesat. Verifică conexiunea.',
+ partner:'Partenerul tău',speaks:'vorbește {n} · exersează {p}',next:'Următorul',mic:'Microfon',cam:'Cameră',end:'Ieșire',
+ blur:'Estompează fundalul',denied:'Pentru a vorbi, permite accesul la cameră și microfon.'}
+};
+let T=I18N.en;
+const fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]);
+const $=s=>document.querySelector(s);
+function setUI(code){
+  T=I18N[code]||I18N.en;
+  document.documentElement.lang=I18N[code]?code:'en';
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[e.dataset.i]);
+  document.querySelectorAll('.pick input').forEach(e=>{e.placeholder=T.find;e.setAttribute('aria-label',T.find)});
+  $('#bMic').title=T.mic;$('#bMic').setAttribute('aria-label',T.mic);
+  $('#bCam').title=T.cam;$('#bCam').setAttribute('aria-label',T.cam);
+  $('#bBlur').title=T.blur;$('#bBlur').setAttribute('aria-label',T.blur);
+  $('#bEnd').title=T.end;$('#bEnd').setAttribute('aria-label',T.end);
+  document.title='viva voce — '+T.title;
+}
+
+/* ═════════ nyelvválasztó ═════════ */
+const me={native:null,practice:null};
+try{const s=JSON.parse(localStorage.getItem('vivavoce')||'{}');
+  if(NAME[s.native])me.native=s.native; if(NAME[s.practice]&&s.practice!==s.native)me.practice=s.practice}catch{}
+function buildPick(el,key,other){
+  const list=el.querySelector('.list'),input=el.querySelector('input'),chosen=el.querySelector('.chosen');
+  for(const [c,n,e] of LANGS){
+    const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.dataset.c=c;
+    b.dataset.q=(n+' '+e+' '+c).toLowerCase();
+    const s=document.createElement('span');s.textContent=n;s.lang=c;
+    const m=document.createElement('small');m.textContent=n===e?'':e;
+    b.append(s,m);list.append(b);
+  }
+  list.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
+    me[key]=me[key]===b.dataset.c?null:b.dataset.c;
+    if(key==='native'&&me.native&&I18N[me.native])setUI(me.native);
+    refresh()});
+  input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();
+    list.querySelectorAll('button').forEach(b=>b.hidden=!!q&&!b.dataset.q.includes(q))});
+  return()=>{list.querySelectorAll('button').forEach(b=>{
+      b.setAttribute('aria-selected',b.dataset.c===me[key]);b.disabled=b.dataset.c===me[other]});
+    chosen.textContent=me[key]?NAME[me[key]]:''};
+}
+const drawN=buildPick($('#pickN'),'native','practice'),drawP=buildPick($('#pickP'),'practice','native');
+function refresh(){drawN();drawP();$('#go').disabled=!(me.native&&me.practice);
+  try{localStorage.setItem('vivavoce',JSON.stringify(me))}catch{}}
+{const nav=(navigator.language||'en').slice(0,2).toLowerCase();
+ setUI(me.native&&I18N[me.native]?me.native:nav);refresh();
+ for(const [el,k] of [[$('#pickN'),'native'],[$('#pickP'),'practice']]){
+   const b=me[k]&&el.querySelector(`button[data-c="${me[k]}"]`);if(b)b.parentNode.scrollTop=b.offsetTop-b.parentNode.offsetTop-60}}
+
+/* ═════════ találkozópont és kapcsolat ═════════
+   A két böngésző közvetlenül (WebRTC) beszél egymással. Ahhoz, hogy egymásra
+   találjanak, nyilvános WebTorrent-követőkön cserélik ki a kapcsolódási adatot:
+   minden nyelvnek van egy „raj”-a, ahol az anyanyelvűek (N) és a tanulók (L)
+   találkoznak. Saját szerver nincs, a kép és a hang nem megy át senkin. */
+const TRACKERS=['wss://tracker.openwebtorrent.com','wss://tracker.webtorrent.dev',
+  'wss://tracker.btorrent.xyz','wss://tracker.files.fm:7073/announce'];
+const RTC={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+  {urls:'stun:stun.cloudflare.com:3478'}]};
+const PER=2, ROUND=25000;
+const rnd=n=>{const ch='abcdefghijklmnopqrstuvwxyz0123456789';
+  return Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>ch[x%36]).join('')};
+const base=rnd(19);
+const hash=l=>('vivavoce1-'+l).padEnd(20,'.');
+const swarms=()=>[{lang:me.native,role:'N'},{lang:me.practice,role:'L'}];
+let state='idle',local=null,raw=null,blur=null,seg=null,trackers=[],round=0,offlineT=0;
+const offers=new Map(),conns=new Set(),skipped=new Map();
+let partner=null,lockConn=null,lockT=0;
+
+function iceDone(pc){return new Promise(res=>{
+  if(pc.iceGatheringState==='complete')return res();
+  const fin=()=>{clearTimeout(t);pc.removeEventListener('icegatheringstatechange',chk);res()};
+  const chk=()=>{if(pc.iceGatheringState==='complete')fin()};
+  const t=setTimeout(fin,2500);pc.addEventListener('icegatheringstatechange',chk)})}
+
+async function makeOffer(s){
+  const pc=new RTCPeerConnection(RTC),dc=pc.createDataChannel('vv'),id=rnd(20);
+  const o={id,pc,dc,lang:s.lang};offers.set(id,o);o.timer=setTimeout(()=>dropOffer(id),50000);
+  try{await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);
+    o.sdp=pc.localDescription.sdp;return o}catch{dropOffer(id);return null}
+}
+function dropOffer(id){const o=offers.get(id);if(!o)return;offers.delete(id);clearTimeout(o.timer);o.pc.close()}
+
+function openTracker(url){
+  const t={url,ws:null,ready:false,dead:false,started:new Set(),retry:0};
+  const connect=()=>{if(t.dead)return;let ws;try{ws=new WebSocket(url)}catch{return}
+    t.ws=ws;
+    ws.onopen=()=>{t.ready=true;t.retry=0;t.started.clear();announce(t)};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}onTracker(t,m)};
+    ws.onclose=()=>{t.ready=false;if(!t.dead)setTimeout(connect,Math.min(30000,2000*2**t.retry++))};
+    ws.onerror=()=>{}};
+  connect();return t;
+}
+function announce(t){
+  if(state!=='searching'||!t.ready)return;
+  swarms().forEach(async s=>{
+    const made=(await Promise.all(Array.from({length:PER},()=>makeOffer(s)))).filter(Boolean);
+    if(state!=='searching'||t.dead||!t.ws||t.ws.readyState!==1){made.forEach(o=>dropOffer(o.id));return}
+    const msg={action:'announce',info_hash:hash(s.lang),peer_id:s.role+base,numwant:made.length,
+      uploaded:0,downloaded:0,left:1,offers:made.map(o=>({offer_id:o.id,offer:{type:'offer',sdp:o.sdp}}))};
+    if(!t.started.has(s.lang)){msg.event='started';t.started.add(s.lang)}
+    t.ws.send(JSON.stringify(msg));
+  });
+}
+function onTracker(t,m){
+  if(m.action!=='announce'||state!=='searching')return;
+  if(m.offer&&m.peer_id&&m.offer_id)answerOffer(t,m);
+  else if(m.answer&&m.offer_id)gotAnswer(m);
+}
+const isSkipped=rid=>{const e=skipped.get(rid);if(!e)return false;if(e<Date.now()){skipped.delete(rid);return false}return true};
+
+async function answerOffer(t,m){
+  const pid=String(m.peer_id),role=pid[0],rid=pid.slice(1);
+  const s=swarms().find(s=>hash(s.lang)===m.info_hash)||swarms().find(s=>s.role!==role);
+  if(!s||role===s.role||(role!=='N'&&role!=='L')||rid.length!==19||rid===base||isSkipped(rid))return;
+  for(const c of conns)if(c.rid===rid&&c.offerer===rid)return;       // ugyanaz az ajánlat másik úton
+  const pc=new RTCPeerConnection(RTC),c=addConn(rid,pc,rid);
+  pc.ondatachannel=e=>wire(c,e.channel);
+  try{await pc.setRemoteDescription({type:'offer',sdp:m.offer.sdp});
+    await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);
+    if(!conns.has(c)||t.ws.readyState!==1)return closeConn(c);
+    t.ws.send(JSON.stringify({action:'announce',info_hash:m.info_hash||hash(s.lang),peer_id:s.role+base,
+      to_peer_id:m.peer_id,offer_id:m.offer_id,answer:{type:'answer',sdp:pc.localDescription.sdp}}));
+  }catch{closeConn(c)}
+}
+function gotAnswer(m){
+  const o=offers.get(m.offer_id);if(!o)return;
+  offers.delete(o.id);clearTimeout(o.timer);
+  const rid=String(m.peer_id||'').slice(1);
+  let dup=rid.length!==19||rid===base||isSkipped(rid);
+  for(const c of conns)if(c.rid===rid&&c.offerer===base)dup=true;
+  if(dup){o.pc.close();return}
+  const c=addConn(rid,o.pc,base);wire(c,o.dc);
+  o.pc.setRemoteDescription({type:'answer',sdp:m.answer.sdp}).catch(()=>closeConn(c));
+}
+
+function addConn(rid,pc,offerer){
+  const c={rid,pc,offerer,dc:null,hello:null,refused:false};conns.add(c);
+  c.timer=setTimeout(()=>{if(c!==partner)closeConn(c)},25000);
+  pc.onconnectionstatechange=()=>{const st=pc.connectionState;
+    if(st==='failed'||st==='closed')closeConn(c);
+    else if(st==='disconnected')setTimeout(()=>{if(pc.connectionState==='disconnected')closeConn(c)},6000)};
+  return c;
+}
+function wire(c,dc){
+  c.dc=dc;
+  dc.onopen=()=>{send(c,{t:'hello',n:me.native,p:me.practice});tryLock()};
+  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}onMsg(c,m)};
+  dc.onclose=()=>closeConn(c);
+  if(dc.readyState==='open')dc.onopen();
+}
+function send(c,m){try{if(c.dc&&c.dc.readyState==='open')c.dc.send(JSON.stringify(m))}catch{}}
+function closeConn(c){
+  if(!conns.has(c))return;conns.delete(c);clearTimeout(c.timer);
+  try{c.dc&&c.dc.close()}catch{} try{c.pc.close()}catch{}
+  if(lockConn===c){lockConn=null;clearTimeout(lockT);tryLock()}
+  if(partner===c){partner=null;partnerGone()}
+}
+/* Kettő közül a kisebb azonosítójú kér („lock”), a másik felel („ok” / „no”),
+   így mindenki egyszerre csak egy emberrel köthet párt. */
+function tryLock(){
+  if(state!=='searching'||lockConn)return;
+  for(const c of conns)if(c.dc&&c.dc.readyState==='open'&&base<c.rid&&!c.refused){
+    lockConn=c;send(c,{t:'lock'});
+    lockT=setTimeout(()=>{if(lockConn===c){c.refused=true;closeConn(c)}},6000);return}
+}
+async function onMsg(c,m){
+  switch(m.t){
+  case 'hello':if(NAME[m.n]&&NAME[m.p]){c.hello={n:m.n,p:m.p};if(c===partner)showWho()}break;
+  case 'lock':if(state==='searching'&&!lockConn&&base>c.rid){send(c,{t:'ok'});match(c)}else send(c,{t:'no'});break;
+  case 'ok':if(lockConn===c&&state==='searching'){clearTimeout(lockT);lockConn=null;match(c)}break;
+  case 'no':if(lockConn===c){c.refused=true;closeConn(c)}break;
+  case 'bye':closeConn(c);break;
+  case 'sdp':if(c!==partner||!m.d)break;
+    try{await c.pc.setRemoteDescription(m.d);
+      if(m.d.type==='offer'){await c.pc.setLocalDescription(await c.pc.createAnswer());send(c,{t:'sdp',d:c.pc.localDescription})}
+    }catch{closeConn(c)}break;
+  case 'ice':if(c===partner&&m.c)c.pc.addIceCandidate(m.c).catch(()=>{});break;
+  }
+}
+async function match(c){
+  state='matched';partner=c;clearTimeout(c.timer);stopSearch();
+  c.pc.onicecandidate=e=>{if(e.candidate)send(c,{t:'ice',c:e.candidate})};
+  c.pc.ontrack=e=>{const v=$('#remote');
+    if(e.streams[0]){if(v.srcObject!==e.streams[0])v.srcObject=e.streams[0]}
+    else{if(!v.srcObject)v.srcObject=new MediaStream();v.srcObject.addTrack(e.track)}
+    v.play().catch(()=>{})};
+  local.getTracks().forEach(tr=>c.pc.addTrack(tr,local));
+  ui();
+  if(base<c.rid){try{await c.pc.setLocalDescription(await c.pc.createOffer());
+    send(c,{t:'sdp',d:c.pc.localDescription})}catch{closeConn(c)}}
+}
+function stopSearch(){
+  clearInterval(round);clearTimeout(offlineT);
+  for(const t of trackers){t.dead=true;t.ready=false;
+    try{if(t.ws&&t.ws.readyState===1)for(const s of swarms())t.ws.send(JSON.stringify(
+      {action:'announce',info_hash:hash(s.lang),peer_id:s.role+base,event:'stopped',numwant:0,uploaded:0,downloaded:0,left:1}));
+      t.ws&&t.ws.close()}catch{}}
+  trackers=[];
+  for(const id of [...offers.keys()])dropOffer(id);
+  for(const c of [...conns])if(c!==partner)closeConn(c);
+}
+function startSearch(why){
+  state='searching';lockConn=null;clearTimeout(lockT);
+  $('#remote').srcObject=null;
+  trackers=TRACKERS.map(openTracker);
+  round=setInterval(()=>trackers.forEach(announce),ROUND);
+  offlineT=setTimeout(()=>{if(state==='searching'&&!trackers.some(t=>t.ready))ui('offline')},12000);
+  ui(why);
+}
+function partnerGone(){if(state==='matched')startSearch('left')}
+function next(){
+  if(state!=='matched'||!partner)return;
+  const p=partner;partner=null;skipped.set(p.rid,Date.now()+90000);
+  send(p,{t:'bye'});setTimeout(()=>closeConn(p),150);startSearch();
+}
+function leave(){
+  const p=partner;partner=null;if(p)send(p,{t:'bye'});
+  state='idle';stopSearch();if(p)setTimeout(()=>closeConn(p),150);
+  if(blur){blur.stop();blur=null}
+  if(raw){raw.getTracks().forEach(t=>t.stop());raw=null}
+  local=null;
+  $('#local').srcObject=null;$('#remote').srcObject=null;
+  $('#stage').hidden=true;$('#setup').hidden=false;
+}
+addEventListener('pagehide',()=>{if(partner)send(partner,{t:'bye'})});
+
+/* ═════════ a beszélgetés képernyője ═════════ */
+function showWho(){
+  const w=$('#who');w.textContent='';if(!partner||!partner.hello)return;
+  const s=document.createElement('small');s.textContent=T.partner;
+  w.append(s,fill(T.speaks,{n:NAME[partner.hello.n],p:NAME[partner.hello.p]}));
+}
+function ui(why){
+  const st=$('#stage');
+  st.classList.toggle('matched',state==='matched');
+  $('#bNext').disabled=state!=='matched';
+  if(state==='matched'){st.classList.remove('live');$('#stTitle').textContent=T.connecting;$('#stSub').textContent='';showWho()}
+  else{st.classList.remove('live');
+    $('#stTitle').textContent=why==='left'?T.left:T.searching;
+    $('#stSub').textContent=why==='offline'?T.offline:why==='left'?T.leftSub:fill(T.searchSub,{a:NAME[me.native],b:NAME[me.practice]})}
+}
+$('#remote').addEventListener('playing',()=>{if(state==='matched')$('#stage').classList.add('live')});
+/* Csak hang esetén (nincs kamera a túloldalon) a kép sosem „indul el”: jelezzük így is. */
+$('#remote').addEventListener('loadedmetadata',()=>{if(state==='matched')$('#stage').classList.add('live')});
+
+function fakeStream(){                                   // ?teszt — kamera nélküli próba
+  const cv=document.createElement('canvas');cv.width=640;cv.height=480;const g=cv.getContext('2d');
+  const hue=Math.random()*360;let n=0;
+  setInterval(()=>{n++;g.fillStyle=`hsl(${(hue+n)%360} 45% 32%)`;g.fillRect(0,0,640,480);
+    g.fillStyle='#fff';g.font='44px Georgia';g.textAlign='center';
+    g.fillText(NAME[me.native]+' → '+NAME[me.practice],320,230);g.fillText(String(n),320,300)},100);
+  const s=cv.captureStream(10),ac=new AudioContext(),d=ac.createMediaStreamDestination();
+  const o=ac.createOscillator(),ga=ac.createGain();ga.gain.value=0;o.connect(ga).connect(d);o.start();
+  d.stream.getAudioTracks().forEach(t=>s.addTrack(t));return s;
+}
+async function getMedia(){
+  if(new URLSearchParams(location.search).has('teszt'))return fakeStream();
+  const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+  try{return await navigator.mediaDevices.getUserMedia({audio,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}})}
+  catch(e){if(e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError'||e.name==='NotReadableError'))
+      return navigator.mediaDevices.getUserMedia({audio});            // kamera nélkül is lehet beszélni
+    throw e}
+}
+$('#go').onclick=async()=>{
+  const go=$('#go');go.disabled=true;$('#err').hidden=true;
+  try{raw=await getMedia();local=new MediaStream(raw.getTracks())}catch{$('#err').textContent=T.denied;$('#err').hidden=false;go.disabled=false;return}
+  go.disabled=false;
+  const hasCam=local.getVideoTracks().length>0;
+  $('#local').srcObject=local;$('#stage').classList.toggle('nocam',!hasCam);
+  $('#bMic').setAttribute('aria-pressed','false');$('#bCam').setAttribute('aria-pressed',String(!hasCam));
+  $('#bCam').disabled=!hasCam;$('#bBlur').hidden=!hasCam;$('#bBlur').setAttribute('aria-pressed','false');
+  $('#pair').innerHTML='';$('#pair').append(NAME[me.native],Object.assign(document.createElement('i'),{textContent:'→'}),NAME[me.practice]);
+  $('#setup').hidden=true;$('#stage').hidden=false;
+  $('#stage').classList.remove('matched','live');$('#bNext').disabled=true;
+  if(hasCam&&localStorage.getItem('vivavoce-blur')==='1'){      // előbb az elmosás, csak utána láthat bárki
+    $('#stTitle').textContent=T.connecting;$('#stSub').textContent='';
+    await setBlur(true);if(!raw)return}
+  startSearch();
+};
+function toggle(btn,kind){
+  if(!local)return;const off=btn.getAttribute('aria-pressed')!=='true';
+  btn.setAttribute('aria-pressed',String(off));
+  raw[kind==='a'?'getAudioTracks':'getVideoTracks']().forEach(t=>t.enabled=!off);
+  if(kind==='v')$('#stage').classList.toggle('nocam',off);
+}
+$('#bMic').onclick=()=>toggle($('#bMic'),'a');
+$('#bCam').onclick=()=>toggle($('#bCam'),'v');
+
+/* ═════════ háttér elmosása ═════════
+   Az alak kivágása a böngészőben történik (MediaPipe), a nyers kép el sem hagyja a gépet.
+   A modell csak akkor töltődik le, ha valaki bekapcsolja. */
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+async function loadSeg(){
+  if(seg)return seg;
+  const m=await import(MP+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(MP+'/wasm');
+  const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',outputConfidenceMasks:true,outputCategoryMask:false});
+  try{seg=await m.ImageSegmenter.createFromOptions(fs,opt('GPU'))}
+  catch{seg=await m.ImageSegmenter.createFromOptions(fs,opt('CPU'))}
+  return seg;
+}
+async function startBlur(){
+  const vt=raw.getVideoTracks()[0];if(!vt)throw new Error('nincs kamera');
+  const sg=await loadSeg();
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=new MediaStream([vt]);await v.play();
+  const vw=v.videoWidth||640,vh=v.videoHeight||480,W=Math.min(960,vw),H=Math.round(W*vh/vw);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const mc=document.createElement('canvas'),mg=mc.getContext('2d');let img=null;
+  const sm=document.createElement('canvas');sm.width=Math.max(8,W>>4);sm.height=Math.max(8,H>>4);const s2=sm.getContext('2d');
+  const canFilter='filter' in g;let alive=true,last=-1,ts=0;
+  const next=()=>{if(alive)('requestVideoFrameCallback' in v)?v.requestVideoFrameCallback(frame):requestAnimationFrame(frame)};
+  const frame=()=>{
+    if(!alive)return;
+    if(v.readyState>=2&&v.currentTime!==last){last=v.currentTime;
+      try{sg.segmentForVideo(v,ts=Math.max(ts+1,performance.now()),r=>{
+        const m=r.confidenceMasks[0],a=m.getAsFloat32Array();
+        if(!img||mc.width!==m.width||mc.height!==m.height){mc.width=m.width;mc.height=m.height;img=mg.createImageData(m.width,m.height)}
+        const d=img.data;for(let i=0;i<a.length;i++){const x=(a[i]-.35)/.3;d[i*4+3]=x<=0?0:x>=1?255:x*255}
+        mg.putImageData(img,0,0)})}catch{}
+      if(img){
+        g.globalCompositeOperation='copy';if(canFilter)g.filter='blur(3px)';g.drawImage(mc,0,0,W,H);          // az alak, puha széllel
+        g.filter='none';g.globalCompositeOperation='source-in';g.drawImage(v,0,0,W,H);
+        g.globalCompositeOperation='destination-over';
+      }else g.globalCompositeOperation='copy';                    // amíg nincs maszk: minden elmosva
+      s2.drawImage(v,0,0,sm.width,sm.height);
+      if(canFilter){g.filter='blur(18px)';g.drawImage(v,0,0,W,H);g.filter='none';g.globalCompositeOperation='destination-over'}
+      g.drawImage(sm,0,0,W,H);g.globalCompositeOperation='source-over';
+    }
+    next();
+  };
+  frame();
+  const track=cv.captureStream(24).getVideoTracks()[0];
+  return{track,stop(){alive=false;track.stop();v.srcObject=null}};
+}
+function setOut(track){                                   // ezt látja a partner (és te is a kis képen)
+  local.getVideoTracks().forEach(t=>local.removeTrack(t));local.addTrack(track);
+  $('#local').srcObject=local;
+  if(partner){const s=partner.pc.getSenders().find(s=>s.track&&s.track.kind==='video');if(s)s.replaceTrack(track).catch(()=>{})}
+}
+async function setBlur(on){
+  const b=$('#bBlur');if(!raw||b.classList.contains('wait'))return;
+  if(on){b.classList.add('wait');let nb=null;
+    try{nb=await startBlur()}catch(e){console.warn('blur',e)}
+    b.classList.remove('wait');
+    if(!raw){nb&&nb.stop();return}
+    if(nb){blur=nb;setOut(nb.track)}
+  }else if(blur){setOut(raw.getVideoTracks()[0]);blur.stop();blur=null}
+  b.setAttribute('aria-pressed',String(!!blur));
+  try{localStorage.setItem('vivavoce-blur',blur?'1':'0')}catch{}
+}
+$('#bBlur').onclick=()=>setBlur(!blur);
+$('#bNext').onclick=next;
+$('#bEnd').onclick=leave;
+window.__vv=()=>({state,blur:!!blur,base,trackers:trackers.map(t=>[t.url,t.ready]),offers:offers.size,
+  conns:[...conns].map(c=>[c.rid,c.pc.connectionState,c.dc&&c.dc.readyState]),partner:partner&&partner.rid});
+</script>
+</body>
+</html>
